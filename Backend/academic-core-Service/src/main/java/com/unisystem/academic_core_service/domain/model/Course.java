@@ -1,4 +1,5 @@
 package com.unisystem.academic_core_service.domain.model;
+import com.unisystem.academic_core_service.domain.exceptions.CourseFullException;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
@@ -28,7 +29,7 @@ public class Course {
     
     public void enrollStudent() {
         if (isFull()) {
-            throw new RuntimeException("Course is full");
+            throw new CourseFullException();
         }
         enrolledCount++;
     }

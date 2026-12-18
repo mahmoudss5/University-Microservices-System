@@ -2,6 +2,7 @@ package com.unisystem.academic_core_service.infrastructure.adapters.ExcepHandler
 
 import com.unisystem.academic_core_service.domain.exceptions.AlreadyEnrolledException;
 import com.unisystem.academic_core_service.domain.exceptions.AwsError;
+import com.unisystem.academic_core_service.domain.exceptions.CourseFullException;
 import com.unisystem.academic_core_service.domain.exceptions.CourseNotFoundException;
 import com.unisystem.academic_core_service.domain.exceptions.DuplicateCourseException;
 import com.unisystem.academic_core_service.domain.exceptions.InvalidEnrollmentException;
@@ -9,15 +10,20 @@ import com.unisystem.academic_core_service.domain.exceptions.InvalidPrerequisite
 import com.unisystem.academic_core_service.domain.exceptions.PrerequisiteNotMetException;
 import com.unisystem.academic_core_service.domain.exceptions.InvalidUserRoleException;
 import com.unisystem.academic_core_service.domain.exceptions.UserSnapshotNotFoundException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -26,6 +32,18 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(AlreadyEnrolledException.class)
     public ResponseEntity<Map<String, Object>> handleAlreadyEnrolled(AlreadyEnrolledException ex) {
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(CourseFullException.class)
+    public ResponseEntity<Map<String, Object>> handleCourseFull(CourseFullException ex) {
+        return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    // Unique / FK constraint hit in the database (e.g. a duplicate row from a race)
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
+        return buildError(HttpStatus.CONFLICT, "The request conflicts with existing data");
     }
 
     @ExceptionHandler(DuplicateCourseException.class)
@@ -77,11 +95,27 @@ public class GlobalExceptionHandler {
         return buildError(HttpStatus.BAD_GATEWAY, ex.getMessage());
     }
 
+    // ─── Status chosen by the thrower (e.g. CourseTeacherOnlyAspect: 400/403/404) ──
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatus(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        return buildError(status, ex.getReason() != null ? ex.getReason() : status.getReasonPhrase());
+    }
+
     // ─── 500 Internal Server Error (fallback) ──────────────────────────────────
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
-        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred: " + ex.getMessage());
+        // Spring MVC's own errors (405 wrong method, 404 no route, 415, missing param, ...) already
+        // carry the right status: return it instead of turning a client mistake into a 500 + stack trace.
+        if (ex instanceof ErrorResponse errorResponse) {
+            HttpStatus status = HttpStatus.valueOf(errorResponse.getStatusCode().value());
+            return buildError(status, status.getReasonPhrase());
+        }
+        // Log the details, but never send internal exception messages to the client
+        log.error("Unhandled exception", ex);
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred");
     }
 
     // ─── Helper ────────────────────────────────────────────────────────────────
