@@ -106,8 +106,8 @@ function observe(name, response, accepted, label) {
 }
 
 function isCapacityRejection(response) {
-  if (response.status === 400 || response.status === 409) return true;
-  return response.status === 500 && String(response.body || "").toLowerCase().includes("course is full");
+  // "Course is full" is a 409 Conflict; a 500 is always a real failure.
+  return response.status === 400 || response.status === 409;
 }
 
 function tokenFrom(response) {
