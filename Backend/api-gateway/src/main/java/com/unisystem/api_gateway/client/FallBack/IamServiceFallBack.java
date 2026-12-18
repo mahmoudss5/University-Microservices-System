@@ -35,6 +35,7 @@ public class IamServiceFallBack implements IamServiceClient {
                 "N/A",
                 java.math.BigDecimal.ZERO,
                 "Unknown",
+                null,
                 java.util.Collections.emptyList(),
                 java.util.Collections.emptyList(),
                 java.util.Collections.emptyList(),
