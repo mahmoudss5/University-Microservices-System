@@ -9,7 +9,7 @@ This flow handles secure user authentication and JWT generation.
     participant F as Frontend
     participant G as API Gateway
     participant IAM as IAM Service
-    participant DB as Shared Database
+    participant DB as IAM Database
 
     S->>F: Fill Registration Form
     F->>G: POST /api/auth/register (username, email, role, teacherCode?)
@@ -39,7 +39,7 @@ This use case demonstrates asynchronous communication using Kafka for notificati
       participant F as Frontend
       participant G as API Gateway
       participant AC as Academic Core Service
-      participant DB as Shared Database
+      participant DB as Academic Database
       participant K as Kafka (Topic: student-enrolled)
       participant KC as KafkaConsumer
       participant CS as Communication Service
@@ -90,7 +90,7 @@ Demonstrates broadcasting updates to multiple recipients via events.
       participant F as Frontend
       participant G as API Gateway
       participant AC as Academic Core Service
-      participant DB as Shared Database
+      participant DB as Academic Database
       participant K as Kafka (Topic: announcement-created)
       participant KC as KafkaConsumer
       participant CS as Communication Service

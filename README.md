@@ -62,7 +62,7 @@ The normal client base URL is `http://localhost:8080`. The frontend and external
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/maariamashraf/University-Management-System-Microservices.git
+git clone https://github.com/mahmoudss5/University-Microservices-System.git
 cd University-Management-System-Microservices
 ```
 
@@ -113,12 +113,12 @@ curl -X POST http://localhost:8080/api/auth/register \
   -d '{"username":"student1","email":"student1@uni.edu","password":"password123"}'
 ```
 
-Registering without `teacherCode` creates a Student. The current development implementation accepts `teacher123` as the teacher code:
+Registering without `teacherCode` creates a Student. To register a Teacher, send the code set in `IAM_TEACHER_CODE` (see `.env.example`); when it is empty, teacher self-registration is disabled:
 
 ```bash
 curl -X POST http://localhost:8080/api/auth/register \
   -H 'Content-Type: application/json' \
-  -d '{"username":"teacher1","email":"teacher1@uni.edu","password":"password123","teacherCode":"teacher123"}'
+  -d '{"username":"teacher1","email":"teacher1@uni.edu","password":"password123","teacherCode":"<IAM_TEACHER_CODE>"}'
 ```
 
 Log in and save the returned `token` as `TOKEN` for authenticated calls:
@@ -184,7 +184,7 @@ for dir in Backend/*/; do
 done
 ```
 
-The GitHub Actions workflow performs the same multi-module build with Java 21 and publishes JUnit reports. Frontend checks are run from `FrontEnd/my-app` with `npm run lint` and `npm run build`.
+The GitHub Actions workflow performs the same multi-module build with Java 21 and publishes JUnit reports. The workflow does not build the frontend yet; run `npm run lint` and `npm run build` from `FrontEnd/my-app` locally.
 
 Optional k6 stress tests and generated dashboards are documented in [performance/README.md](performance/README.md). The suites target the Gateway at `http://localhost:8080` by default.
 
