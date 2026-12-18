@@ -22,6 +22,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import com.uni.iam.service.interfaces.KafkaEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -31,7 +32,12 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
 
-    private static final String TEACHER_CODE = "teacher123";
+    /**
+     * Secret code that lets a user register as a TEACHER. Comes from IAM_TEACHER_CODE (.env).
+     * Left empty = teacher self-registration is switched off.
+     */
+    @Value("${iam.teacher-code:}")
+    private String teacherRegistrationCode;
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
@@ -110,7 +116,8 @@ public class AuthServiceImpl implements AuthService {
             return student;
         }
 
-        if (!TEACHER_CODE.equals(teacherCode)) {
+        if (teacherRegistrationCode == null || teacherRegistrationCode.isBlank()
+                || !teacherRegistrationCode.equals(teacherCode)) {
             throw new InvalidTeacherCodeException();
         }
 
