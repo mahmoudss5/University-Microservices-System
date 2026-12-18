@@ -8,6 +8,7 @@ import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.core.env.Environment;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -60,6 +61,9 @@ public class RateLimitAspect {
     /** Plain (blocking) StringRedisTemplate — IAM service is a Servlet/MVC app, not WebFlux. */
     private final StringRedisTemplate redisTemplate;
 
+    /** Used to read the limit from configuration (.env -> docker-compose -> environment variable). */
+    private final Environment environment;
+
     // ── Pointcut + advice ────────────────────────────────────────────────────
 
     /**
@@ -81,7 +85,11 @@ public class RateLimitAspect {
             // Safety net: no annotation found — proceed without limiting
             return joinPoint.proceed();
         }
-        int limit = annotation.requestsPerMinute();
+        final int limit = resolveLimit(annotation);
+        if (limit <= 0) {
+            // Limit switched off through configuration
+            return joinPoint.proceed();
+        }
 
         // ── 2. Obtain the current HTTP context ───────────────────────────────
         ServletRequestAttributes attrs =
@@ -157,6 +165,15 @@ public class RateLimitAspect {
     }
 
     // ── Helpers ──────────────────────────────────────────────────────────────
+
+    /** Property value (if the annotation names one and it is set) wins over the annotation default. */
+    private int resolveLimit(RateLimit annotation) {
+        if (annotation.property().isBlank()) {
+            return annotation.requestsPerMinute();
+        }
+        Integer configured = environment.getProperty(annotation.property(), Integer.class);
+        return (configured != null) ? configured : annotation.requestsPerMinute();
+    }
 
     /**
      * Resolves the {@code @RateLimit} annotation, preferring method-level
