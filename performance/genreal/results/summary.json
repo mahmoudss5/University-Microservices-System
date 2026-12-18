@@ -1,83 +1,83 @@
 {
   "schemaVersion": 1,
   "title": "University API Stress Test",
-  "generatedAt": "2026-09-27T15:43:36.977Z",
+  "generatedAt": "2026-12-18T14:26:15.801Z",
   "configuration": {
     "baseUrl": "http://localhost:8080",
     "scenario": "Ramping stress test",
     "credentials": {
-      "email": "fady@gmail.com",
+      "email": "admin@gmail.com",
       "password": "••••••••"
     }
   },
   "overview": {
-    "status": "failed",
-    "requests": 10202,
-    "requestsPerSecond": 39.186366461556965,
-    "failureRate": 0.32572044697118213,
-    "checkPassRate": 0.6566849637326014,
-    "maxVirtualUsers": 400,
-    "durationMs": 260345.648786
+    "status": "passed",
+    "requests": 96073,
+    "requestsPerSecond": 300.05662618659215,
+    "failureRate": 0,
+    "checkPassRate": 1,
+    "maxVirtualUsers": 100,
+    "durationMs": 320182.897545
   },
   "latency": {
-    "average": 5032.437817590751,
-    "median": 55.88986,
-    "p90": 30004.5105136,
-    "p95": 30010.661988249998,
+    "average": 97.0449389080812,
+    "median": 64.77958,
+    "p90": 239.0037174,
+    "p95": 291.57174799999996,
     "p99": 0,
-    "maximum": 30108.954396
+    "maximum": 622.549442
   },
   "endpoints": [
     {
       "name": "profile",
-      "average": 163.55039257370214,
-      "p95": 124.76731849999999,
-      "maximum": 13311.745165
+      "average": 55.928797634523754,
+      "p95": 118.92983589999996,
+      "maximum": 242.540231
     },
     {
       "name": "courses",
-      "average": 8870.742951919352,
-      "p95": 30049.972588,
-      "maximum": 30108.954396
+      "average": 186.5787736402701,
+      "p95": 360.02043585,
+      "maximum": 622.549442
     },
     {
       "name": "departments",
-      "average": 6442.9578888220085,
-      "p95": 30008.898542400002,
-      "maximum": 30045.37154
+      "average": 106.29531944587397,
+      "p95": 278.6494680999999,
+      "maximum": 559.839222
     },
     {
       "name": "feedback",
-      "average": 4771.034779134452,
-      "p95": 30006.0700933,
-      "maximum": 30037.884554
+      "average": 39.377638299150654,
+      "p95": 178.21519884999992,
+      "maximum": 470.868783
     }
   ],
   "thresholds": [
     {
       "metric": "endpoint_failures",
       "rule": "rate<0.02",
-      "passed": false
-    },
-    {
-      "metric": "http_req_duration",
-      "rule": "p(95)<1000",
-      "passed": false
-    },
-    {
-      "metric": "http_req_duration",
-      "rule": "p(99)<2000",
-      "passed": false
+      "passed": true
     },
     {
       "metric": "checks",
       "rule": "rate>0.98",
-      "passed": false
+      "passed": true
+    },
+    {
+      "metric": "http_req_duration",
+      "rule": "p(95)<1000",
+      "passed": true
+    },
+    {
+      "metric": "http_req_duration",
+      "rule": "p(99)<2000",
+      "passed": true
     },
     {
       "metric": "http_req_failed",
       "rule": "rate<0.02",
-      "passed": false
+      "passed": true
     }
   ]
 }

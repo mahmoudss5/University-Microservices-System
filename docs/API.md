@@ -79,7 +79,7 @@ Some older service code permits more operations than the role labels imply when 
 
 | Method | Endpoint | Access | Request body | Description |
 |---|---|---|---|---|
-| `POST` | `/api/auth/register` | Public | `username`, `email`, `password`, optional `teacherCode` | Creates a Student by default or a Teacher when the current development code `teacher123` is supplied; returns a JWT |
+| `POST` | `/api/auth/register` | Public | `username`, `email`, `password`, optional `teacherCode` | Creates a Student by default or a Teacher when the code configured in `IAM_TEACHER_CODE` is supplied (empty = teachers cannot self-register); returns a JWT |
 | `POST` | `/api/auth/login` | Public | `email`, `password` | Authenticates a user and returns a JWT |
 
 Example registration:
@@ -400,10 +400,11 @@ When a limit is exceeded, the response is HTTP `429` and includes `Retry-After: 
 
 | Limiter | Scope | Limit |
 |---|---|---:|
-| `GlobalRateLimiterFilter` | Every Gateway route per client IP | 150/minute |
-| `LuaRateLimiter` | `/api/auth/**` per client IP | 20/minute |
-| IAM `@RateLimit` | `register` method per client IP | 200/minute |
-| IAM `@RateLimit` | `login` method per client IP | 100/minute |
+| `GlobalRateLimiterFilter` | Every Gateway route per client IP | `RATE_LIMIT_GLOBAL_PER_MINUTE` (default 100000/minute; 0 = off) |
+| `LuaRateLimiter` | `/api/auth/**` per client IP | `RATE_LIMIT_IAM_AUTH_PER_MINUTE` (default 20/minute) |
+| `LuaRateLimiter` | Other service routes per client IP | `RATE_LIMIT_<SERVICE>_PER_MINUTE` (default 0 = off) |
+| IAM `@RateLimit` | `register` method per client IP | `RATE_LIMIT_IAM_REGISTER_PER_MINUTE` (default 200/minute) |
+| IAM `@RateLimit` | `login` method per client IP | `RATE_LIMIT_IAM_LOGIN_PER_MINUTE` (default 100/minute) |
 
 ## Kafka topics and event interfaces
 

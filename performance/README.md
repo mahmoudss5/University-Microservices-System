@@ -33,7 +33,7 @@ The gateway defaults to `http://localhost:8080`. Override it without editing the
 BASE_URL=https://staging.example.com k6 run performance/genreal/stress-test.js
 ```
 
-The general suite keeps its credentials as local constants at the top of the script, so update those values before running it. Stage durations can be overridden with `WARM_UP`, `NORMAL_LOAD`, `INCREASE_LOAD`, `STRESS_LOAD`, `SPIKE_LOAD`, `RECOVERY`, and `COOL_DOWN`. `THINK_TIME_SECONDS` controls the pause between user journeys, and `MAX_VUS` controls the peak load.
+The general suite reads `USER_EMAIL` and `USER_PASSWORD` (default: the seeded admin). Stage durations can be overridden with `WARM_UP`, `NORMAL_LOAD`, `INCREASE_LOAD`, `STRESS_LOAD`, `SPIKE_LOAD`, `RECOVERY`, and `COOL_DOWN`. `THINK_TIME_SECONDS` controls the pause between user journeys, and `MAX_VUS` controls the peak load.
 
 > Run stress tests only against environments you own or have permission to test. The default profiles peak at 200 virtual users and intentionally exercise rate limits and infrastructure capacity.
 
@@ -56,6 +56,17 @@ k6 run stress-test.js
 ```
 
 `ACADEMIC_STUDENT_IDS` should contain real student IDs that already have snapshots in Academic Core. The test does not create users, change course capacity, or clean up enrollments. Use a disposable course and students, or drop the successful enrollment after the run.
+
+### Last-seat race
+
+`academic/last-seat-race.js` checks that two students who request the **last seat** of a course at the same instant never both get it. It is self-contained: it logs in as a seeded teacher, creates one course with `maxStudents = 1` per round, registers fresh students, fires both enrollments at the same timestamp, and then removes the courses.
+
+```bash
+cd performance/academic
+k6 run last-seat-race.js
+```
+
+Each round must end with exactly one success and one `409 Course is full`, and the course must not be oversold. Options: `ROUNDS` (default 10), `RACERS` (default 2), `TEACHER_EMAIL`, `TEACHER_PASSWORD`, `DEPARTMENT_NAME`, `CLEANUP`. The auth rate limit (20 requests/minute) is enough for the default settings.
 
 ### IAM
 

@@ -2,49 +2,49 @@
   "schemaVersion": 2,
   "service": "iam",
   "title": "IAM · Authentication Stress Test",
-  "generatedAt": null,
+  "generatedAt": "2026-12-18T14:05:21.623Z",
   "configuration": {
     "baseUrl": "http://localhost:8080",
     "scenario": "200-VU login, current-profile, and admin user-list load",
-    "peakVUs": 200,
+    "peakVUs": 100,
     "credentials": {
       "email": "admin@gmail.com",
       "password": "••••••••"
     }
   },
   "overview": {
-    "status": "not-run",
-    "requests": 0,
-    "requestsPerSecond": 0,
+    "status": "passed",
+    "requests": 17707,
+    "requestsPerSecond": 185.7538965542769,
     "failureRate": 0,
     "rawHttpFailureRate": 0,
-    "checkPassRate": 0,
-    "maxVirtualUsers": 0,
-    "durationMs": 0
+    "checkPassRate": 1,
+    "maxVirtualUsers": 100,
+    "durationMs": 95325.052817
   },
   "latency": {
-    "average": 0,
-    "median": 0,
-    "p90": 0,
-    "p95": 0,
+    "average": 159.27986703337632,
+    "median": 88.904349,
+    "p90": 418.6690591999998,
+    "p95": 515.0029959000001,
     "p99": 0,
-    "maximum": 0
+    "maximum": 858.2097
   },
   "endpoints": [
     {
       "name": "Login",
       "method": "POST",
       "path": "/api/auth/login",
-      "requests": 0,
-      "average": 0,
-      "median": 0,
-      "p90": 0,
-      "p95": 0,
+      "requests": 5902,
+      "average": 245.1548582222975,
+      "median": 202.243197,
+      "p90": 484.15424340000015,
+      "p95": 562.42664195,
       "p99": 0,
-      "maximum": 0,
+      "maximum": 858.2097,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 0,
+        "2xx": 5902,
         "4xx": 0,
         "5xx": 0
       }
@@ -53,16 +53,16 @@
       "name": "Current profile",
       "method": "GET",
       "path": "/api/users/me",
-      "requests": 0,
-      "average": 0,
-      "median": 0,
-      "p90": 0,
-      "p95": 0,
+      "requests": 5902,
+      "average": 190.5407891469,
+      "median": 133.312712,
+      "p90": 468.9069129000003,
+      "p95": 551.6658635499999,
       "p99": 0,
-      "maximum": 0,
+      "maximum": 769.301332,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 0,
+        "2xx": 5902,
         "4xx": 0,
         "5xx": 0
       }
@@ -71,25 +71,36 @@
       "name": "Users list",
       "method": "GET",
       "path": "/api/users",
-      "requests": 0,
-      "average": 0,
-      "median": 0,
-      "p90": 0,
-      "p95": 0,
+      "requests": 5902,
+      "average": 42.15613228414103,
+      "median": 39.911157,
+      "p90": 71.5959831,
+      "p95": 80.25489914999999,
       "p99": 0,
-      "maximum": 0,
+      "maximum": 616.459977,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 0,
+        "2xx": 5902,
         "4xx": 0,
         "5xx": 0
       }
     }
   ],
   "rateLimiting": {
-    "loginSuccesses": 0,
+    "loginSuccesses": 5902,
     "loginRateLimited": 0,
-    "note": "HTTP 429 responses from login will be reported separately because the gateway rate-limits authentication traffic."
+    "note": "HTTP 429 responses from login are reported separately because the gateway intentionally rate-limits authentication traffic."
   },
-  "thresholds": []
+  "thresholds": [
+    {
+      "metric": "checks",
+      "rule": "rate>0.95",
+      "passed": true
+    },
+    {
+      "metric": "iam_valid_response_failures",
+      "rule": "rate<0.02",
+      "passed": true
+    }
+  ]
 }

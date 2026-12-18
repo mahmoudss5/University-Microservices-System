@@ -96,6 +96,13 @@ public class CourseMaterialApplicationService implements CourseMaterialUseCase {
             throw new IllegalArgumentException("Uploaded content type does not match");
         }
 
+        // A presigned PUT can't enforce a size limit, so check the real size of what landed in S3
+        // and throw away anything over the limit instead of marking it as uploaded.
+        if (metadata.size() > MAX_FILE_SIZE) {
+            objectStorage.deleteObject(material.getS3Key());
+            throw new IllegalArgumentException("Maximum file size is 50 MB");
+        }
+
         material.markUploaded(metadata.size());
         return materialRepository.save(material);
     }

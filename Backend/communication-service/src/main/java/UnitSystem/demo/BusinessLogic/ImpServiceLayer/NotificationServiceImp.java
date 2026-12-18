@@ -104,12 +104,7 @@ public class NotificationServiceImp implements NotificationService {
         Notification notification = notificationMapper.mapToNotificationEntity(notificationRequest);
         notificationRepository.save(notification);
         NotificationResponse response = notificationMapper.mapToNotificationResponse(notification);
-        String wsPrincipal = resolveWsPrincipal(notification);
-
-        simpMessagingTemplate.convertAndSendToUser(
-                wsPrincipal,
-                "/queue/notifications",
-                response);
+        pushToUser(notification, response);
     }
 
     @Override
@@ -127,22 +122,23 @@ public class NotificationServiceImp implements NotificationService {
         notificationRepository.saveAll(notifications);
 
         notifications.forEach(notification -> {
-            String wsPrincipal = resolveWsPrincipal(notification);
-
-            simpMessagingTemplate.convertAndSendToUser(
-                    wsPrincipal,
-                    "/queue/notifications",
-                    notificationMapper.mapToNotificationResponse(notification));
+            pushToUser(notification, notificationMapper.mapToNotificationResponse(notification));
         });
     }
 
-    private String resolveWsPrincipal(Notification notification) {
-
-
+    /**
+     * Sends the notification over WebSocket to the recipient's session.
+     * The notification is already saved, so if we don't know the username yet
+     * (user snapshot not synced) we skip the real-time push instead of sending it to a fake principal.
+     */
+    private void pushToUser(Notification notification, NotificationResponse response) {
         String userName = userService.getUserName(notification.getRecipientId());
-        if (userName != null && !userName.isBlank()) return userName;
-
-        return "user name is Required";
+        if (userName == null || userName.isBlank()) {
+            log.warn("No username for recipient {}, skipping real-time push of notification {}",
+                    notification.getRecipientId(), notification.getId());
+            return;
+        }
+        simpMessagingTemplate.convertAndSendToUser(userName, "/queue/notifications", response);
     }
 
     // ────────────────────────────────────────────────────────

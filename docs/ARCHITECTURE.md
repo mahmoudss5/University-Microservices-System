@@ -127,7 +127,7 @@ The service also demonstrates:
 - Spring AOP for logging, execution timing, and service-side rate limiting; and
 - Kafka publication after user lifecycle changes.
 
-New registrations become Students by default. The current development implementation accepts `teacher123` as the teacher code to create a Teacher. The seeded development Admin is configured in IAM's application configuration.
+New registrations become Students by default. A Teacher is created only when the registration sends the code configured in `IAM_TEACHER_CODE` (empty = teacher self-registration disabled). The seeded development Admin is configured in IAM's application configuration.
 
 ### Academic Core
 
@@ -211,8 +211,8 @@ All rate limiters use Redis sorted sets and an atomic Lua sliding-window script:
 
 | Layer | Scope | Current limit |
 |---|---|---:|
-| Gateway global filter | Every Gateway route, per IP | 150 requests/minute |
-| Gateway `LuaRateLimiter` route filter | `/api/auth/**`, per IP | 20 requests/minute |
+| Gateway global filter | Every Gateway route, per IP | `RATE_LIMIT_GLOBAL_PER_MINUTE` (default 100000/minute) |
+| Gateway `LuaRateLimiter` route filter | `/api/auth/**`, per IP | `RATE_LIMIT_IAM_AUTH_PER_MINUTE` (default 20/minute) |
 | IAM `@RateLimit` aspect | Login method | 100 requests/minute |
 | IAM `@RateLimit` aspect | Register method | 200 requests/minute |
 

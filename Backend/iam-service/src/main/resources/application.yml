@@ -53,6 +53,8 @@ management:
       enabled: true
 
 iam:
+  # Code a user must send to register as a TEACHER. Empty = teacher self-registration disabled.
+  teacher-code: ${IAM_TEACHER_CODE:}
   seed:
     admin:
       enabled: true
