@@ -44,7 +44,8 @@ public class AuditLogKafkaConsumer {
                     "user-updated-v1",
                     "user-deactivated-v1",
                     "user-deleted-v1",
-                    "student-registered",
+                    // "student-registered" is not consumed: IAM publishes the same registration to
+                    // user-registered-v1 too, so listening to both wrote two audit rows per sign-up.
                     "student-enrolled",
                     "student-unenrolled",
                     "course-created",
