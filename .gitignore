@@ -15,3 +15,6 @@ target/
 ### Others ###
 *.log
 .env
+PROJECT_AUDIT.md
+enhancment/
+enhancment/*
