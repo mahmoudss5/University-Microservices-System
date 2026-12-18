@@ -19,6 +19,7 @@ export interface Teacher {
     email: string;
     salary: number;
     department: string;
+    departmentId?: number | null;
     courses: TeacherCourse[];
     announcements: AnnouncementResponse[];
     upcomingEvents: UpcomingEventResponse[];
