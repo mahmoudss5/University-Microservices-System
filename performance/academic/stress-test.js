@@ -219,7 +219,6 @@ function values(data, name) {
 
 function endpointReport(data, key, label, method, path) {
   const duration = values(data, `academic_${key}_duration`);
-  const metric = metrics[key];
   const requests = values(data, `academic_${key}_requests`);
   const failures = values(data, `academic_${key}_failures`);
   return {
@@ -316,7 +315,7 @@ export function handleSummary(data) {
       maximum: duration.max || 0,
     },
     endpoints: [
-      endpointReport(data, "courseCatalog", "Course catalogue", "GET", "/api/courses/all"),
+      endpointReport(data, "course_catalog", "Course catalogue", "GET", "/api/courses/all"),
       endpointReport(data, "departments", "Departments", "GET", "/api/departments/all"),
       endpointReport(data, "enrollment", "Enrollment race", "POST", "/api/enrolled-courses"),
     ],
