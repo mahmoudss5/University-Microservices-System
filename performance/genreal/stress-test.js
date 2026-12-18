@@ -3,8 +3,8 @@ import { check, group, sleep } from "k6";
 import { Trend, Rate, Counter } from "k6/metrics";
 
 // Local test credentials. Change these two values for the account under test.
-const USER_EMAIL = "fady@gmail.com"; // Must match a user in the IAM database.
-const USER_PASSWORD = "test1234";
+const USER_EMAIL = __ENV.USER_EMAIL || "admin@gmail.com"; // Must match a user in the IAM database.
+const USER_PASSWORD = __ENV.USER_PASSWORD || "test1234";
 
 const BASE_URL = __ENV.BASE_URL || "http://localhost:8080";
 const THINK_TIME_SECONDS = Number(__ENV.THINK_TIME_SECONDS || 0.25);
@@ -78,7 +78,7 @@ function get(name, path, token, authenticated = true) {
 export default function (data) {
   group("authenticated user journey", () => {
     get("profile", "/api/users/me", data.token);
-    get("courses", "/api/courses", data.token);
+    get("courses", "/api/courses/all", data.token);
   });
   group("public catalogue", () => {
     get("departments", "/api/departments/all", data.token, false);

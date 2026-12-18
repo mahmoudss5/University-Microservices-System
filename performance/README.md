@@ -33,7 +33,7 @@ The gateway defaults to `http://localhost:8080`. Override it without editing the
 BASE_URL=https://staging.example.com k6 run performance/genreal/stress-test.js
 ```
 
-The general suite keeps its credentials as local constants at the top of the script, so update those values before running it. Stage durations can be overridden with `WARM_UP`, `NORMAL_LOAD`, `INCREASE_LOAD`, `STRESS_LOAD`, `SPIKE_LOAD`, `RECOVERY`, and `COOL_DOWN`. `THINK_TIME_SECONDS` controls the pause between user journeys, and `MAX_VUS` controls the peak load.
+The general suite reads `USER_EMAIL` and `USER_PASSWORD` (default: the seeded admin). Stage durations can be overridden with `WARM_UP`, `NORMAL_LOAD`, `INCREASE_LOAD`, `STRESS_LOAD`, `SPIKE_LOAD`, `RECOVERY`, and `COOL_DOWN`. `THINK_TIME_SECONDS` controls the pause between user journeys, and `MAX_VUS` controls the peak load.
 
 > Run stress tests only against environments you own or have permission to test. The default profiles peak at 200 virtual users and intentionally exercise rate limits and infrastructure capacity.
 
