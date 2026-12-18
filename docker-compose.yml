@@ -291,6 +291,8 @@ services:
     environment:
       SPRING_APPLICATION_NAME: iam-service
       SERVER_PORT: 8081
+      # Where iam-service reaches academic-core (department lookup etc.). Inside Docker 'localhost' is this container, so use the service name.
+      APP_ACADEMIC_CORE_BASE_URL: http://academic-core:8082
       # Service-layer rate limits (@RateLimit on AuthController), per client IP, per minute. 0 = off.
       RATE_LIMIT_IAM_LOGIN_PER_MINUTE: ${RATE_LIMIT_IAM_LOGIN_PER_MINUTE:-100}
       RATE_LIMIT_IAM_REGISTER_PER_MINUTE: ${RATE_LIMIT_IAM_REGISTER_PER_MINUTE:-200}
