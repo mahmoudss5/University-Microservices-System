@@ -12,6 +12,8 @@ export interface UpdateUserProfileRequest {
     username?: string;
     email?: string;
     password?: string;
+    /** Teachers can set this once; afterwards only an admin can change it. */
+    departmentId?: number;
 }
 
 /**
