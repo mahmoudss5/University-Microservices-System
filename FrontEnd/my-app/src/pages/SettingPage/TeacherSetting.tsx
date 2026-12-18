@@ -67,7 +67,13 @@ export default function TeacherSetting() {
                 />
                 <div className="p-7">
                     {settings.activeTab === "profile" && (
-                        <TeacherProfileTab form={settings.form} setForm={settings.setForm} />
+                        <TeacherProfileTab
+                            form={settings.form}
+                            setForm={settings.setForm}
+                            departments={settings.departments}
+                            departmentsError={settings.departmentsError}
+                            departmentLocked={settings.departmentLocked}
+                        />
                     )}
                     {settings.activeTab === "courses" && (
                         <TeacherCoursesTab

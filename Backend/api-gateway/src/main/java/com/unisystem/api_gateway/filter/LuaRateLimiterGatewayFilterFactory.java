@@ -28,7 +28,8 @@ import java.util.UUID;
  *
  * Config fields
  * ─────────────
- *   requestsPerMinute  – max calls allowed per 60-second sliding window (default 20)
+ *   requestsPerMinute  – max calls allowed per 60-second sliding window (default 20;
+ *                        0 or less = this route is not limited)
  *
  * Redis key structure
  * ───────────────────
@@ -79,6 +80,11 @@ public class LuaRateLimiterGatewayFilterFactory
     @SuppressWarnings("unchecked")
     public GatewayFilter apply(Config config) {
         int limit = config.getRequestsPerMinute();
+
+        // A value of 0 or less means "no limit on this route" (set it from the .env file)
+        if (limit <= 0) {
+            return (exchange, chain) -> chain.filter(exchange);
+        }
 
         return (exchange, chain) -> {
 

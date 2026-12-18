@@ -32,6 +32,7 @@ public final class DashboardDtos {
             String email,
             BigDecimal salary,
             String department,
+            Long departmentId,
             List<TeacherCourseSummaryDto> courses,
             List<AnnouncementSummaryDto> announcements,
             List<UpcomingEventDto> upcomingEvents,

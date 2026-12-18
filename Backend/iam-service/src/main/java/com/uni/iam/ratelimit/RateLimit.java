@@ -48,5 +48,13 @@ import java.lang.annotation.Target;
 public @interface RateLimit {
 
   
+    /** Fallback limit, used when {@link #property()} is empty or has no value. */
     int requestsPerMinute() default 100;
+
+    /**
+     * Optional Spring property that overrides {@link #requestsPerMinute()}, for example
+     * {@code "rate-limit.iam.login-per-minute"} (env var RATE_LIMIT_IAM_LOGIN_PER_MINUTE).
+     * A resulting value of 0 or less disables the limit for that method.
+     */
+    String property() default "";
 }

@@ -1,19 +1,42 @@
 import { User, Mail, Phone, BadgeCheck, Building2, GraduationCap, Clock, Globe, FlaskConical } from "lucide-react";
 import SettingsInput from "../shared/SettingsInput";
 import SettingsSelect from "../shared/SettingsSelect";
-import type { TeacherProfileForm } from "../../../Interfaces/settings";
+import type { TeacherProfileForm, DepartmentOption } from "../../../Interfaces/settings";
+import { formatDepartmentName } from "../../../utils/departmentUtils";
 
 interface TeacherProfileTabProps {
     form: TeacherProfileForm;
     setForm: (form: TeacherProfileForm) => void;
+    /** Departments that exist in academic-core. */
+    departments: DepartmentOption[];
+    departmentsError: boolean;
+    /** True once the teacher has chosen a department; only an admin can change it after that. */
+    departmentLocked: boolean;
 }
 
-const DEPARTMENTS = ["Computer Science", "Mathematics", "Physics", "Engineering", "Business"];
 const TITLES = ["Lecturer", "Assistant Professor", "Associate Professor", "Professor"];
 
-export default function TeacherProfileTab({ form, setForm }: TeacherProfileTabProps) {
-    const update = (key: keyof TeacherProfileForm) => (val: string) =>
+export default function TeacherProfileTab({
+    form,
+    setForm,
+    departments,
+    departmentsError,
+    departmentLocked,
+}: TeacherProfileTabProps) {
+    const update = (key: Exclude<keyof TeacherProfileForm, "departmentId">) => (val: string) =>
         setForm({ ...form, [key]: val });
+
+    const departmentOptions = departments.map(d => ({
+        value: String(d.id),
+        label: formatDepartmentName(d.name),
+    }));
+    // Keep the saved department visible even if it is missing from the list (e.g. list still loading).
+    if (form.departmentId != null && !departmentOptions.some(o => o.value === String(form.departmentId))) {
+        departmentOptions.push({
+            value: String(form.departmentId),
+            label: formatDepartmentName(form.department) || `Department #${form.departmentId}`,
+        });
+    }
 
     return (
         <div className="flex flex-col gap-5">
@@ -61,9 +84,16 @@ export default function TeacherProfileTab({ form, setForm }: TeacherProfileTabPr
                 <SettingsSelect
                     label="Department"
                     icon={<Building2 size={14} />}
-                    value={form.department}
-                    onChange={update("department")}
-                    options={DEPARTMENTS}
+                    value={form.departmentId != null ? String(form.departmentId) : ""}
+                    onChange={val => setForm({ ...form, departmentId: val ? Number(val) : null })}
+                    options={departmentOptions}
+                    placeholder={departmentsError ? "Could not load departments" : "Select your department"}
+                    disabled={departmentLocked || departmentsError}
+                    hint={
+                        departmentLocked
+                            ? "Department can only be changed by an admin."
+                            : "You can choose your department only once."
+                    }
                 />
                 <SettingsSelect
                     label="Academic Title"

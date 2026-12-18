@@ -27,4 +27,12 @@ public class Teacher extends User {
 
     @Column(name = "salary", precision = 10, scale = 2)
     private BigDecimal salary;
+
+    /** Department id in academic-core. NULL until the teacher picks one; can then only be changed by an admin. */
+    @Column(name = "department_id")
+    private Long departmentId;
+
+    /** Name of the department at the time it was chosen (snapshot, avoids a call to academic-core on every read). */
+    @Column(name = "department_name", length = 100)
+    private String departmentName;
 }

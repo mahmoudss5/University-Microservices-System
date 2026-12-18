@@ -28,10 +28,15 @@ class DashboardUtilsTest {
     void supplementsTeacherCourseWithProfileMetadataAndNullSafeCounts() {
         DashboardDtos.TeacherCourseSummaryDto profileCourse = new DashboardDtos.TeacherCourseSummaryDto(
                 20L, "Programming", null, "Computer Science", "teacher", 4, null, null);
-        DashboardDtos.TeacherProfileDto profile = new DashboardDtos.TeacherProfileDto(
-                2L, "TEACHER", "Teacher", "teacher@uni.test", null, "Computer Science",
+
+            DashboardDtos.TeacherProfileDto profile = new DashboardDtos.TeacherProfileDto(
+                2L, "TEACHER", "Teacher", "teacher@uni.test", null,
+                    "Computer Science",
+                 3L,
                 List.of(profileCourse), List.of(), List.of(), 1, 0);
-        DashboardDtos.CourseDto course = new DashboardDtos.CourseDto(
+
+
+            DashboardDtos.CourseDto course = new DashboardDtos.CourseDto(
                 20L, "Programming", "CS101", "Intro", null, null, null,
                 null, null, null, 3L, 2L);
 

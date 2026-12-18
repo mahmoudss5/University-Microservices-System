@@ -2,6 +2,7 @@ package com.uni.iam.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,6 +22,10 @@ import java.util.Map;
  *   UserAlreadyExistsException  → 409 Conflict
  *   UserNotFoundException / UserNotFoundByUsernameException → 404 Not Found
  *   BadCredentialsException      → 401 Unauthorized
+ *   AccessDeniedException        → 403 Forbidden
+ *   DepartmentAlreadySetException → 403 Forbidden
+ *   InvalidDepartmentException   → 400 Bad Request
+ *   AcademicServiceUnavailableException → 503 Service Unavailable
  *   MethodArgumentNotValidException → 400 Bad Request
  *   Exception (fallback)         → 500 Internal Server Error
  */
@@ -47,6 +52,34 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleInvalidTeacherCode(InvalidTeacherCodeException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+    }
+
+    // ── 403 Forbidden: teacher already chose a department, only an admin can change it ──
+    @ExceptionHandler(DepartmentAlreadySetException.class)
+    public ResponseEntity<ErrorResponse> handleDepartmentAlreadySet(DepartmentAlreadySetException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+    }
+
+    // ── 400 Bad Request: department id is not one of academic-core's departments ──
+    @ExceptionHandler(InvalidDepartmentException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidDepartment(InvalidDepartmentException ex) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), ex.getMessage()));
+    }
+
+    // ── 503 Service Unavailable: academic-core could not be reached ──
+    @ExceptionHandler(AcademicServiceUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleAcademicUnavailable(AcademicServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(new ErrorResponse(HttpStatus.SERVICE_UNAVAILABLE.value(), ex.getMessage()));
+    }
+
+    // ── 403 Forbidden: authenticated but not allowed (without this the catch-all below turns it into a 500) ──
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
     }
 
     // ── 401 Unauthorized: wrong credentials ──

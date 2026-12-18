@@ -49,7 +49,7 @@ public class AuthController {
      * of the gateway-level filter.
      */
     @PostMapping("/register")
-    @RateLimit(requestsPerMinute = 200)
+    @RateLimit(requestsPerMinute = 200, property = "rate-limit.iam.register-per-minute")
     public ResponseEntity<AuthResponse> register(
             @Valid @RequestBody RegisterRequest request
     ) {
@@ -65,7 +65,7 @@ public class AuthController {
      * of the gateway-level filter.
      */
     @PostMapping("/login")
-    @RateLimit(requestsPerMinute = 100)
+    @RateLimit(requestsPerMinute = 100, property = "rate-limit.iam.login-per-minute")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         AuthResponse response = authService.login(request);
         return ResponseEntity.ok(response);
