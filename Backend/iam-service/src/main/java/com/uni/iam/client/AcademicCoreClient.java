@@ -1,5 +1,7 @@
 package com.uni.iam.client;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.uni.iam.exception.AcademicServiceUnavailableException;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -36,6 +38,30 @@ public class AcademicCoreClient {
         return getList(academicCoreBaseUrl + "/api/courses/all",
                 new ParameterizedTypeReference<List<CourseRemoteResponse>>() {
                 });
+    }
+
+    /**
+     * Fetches every department from academic-core.
+     * Unlike {@link #getList}, this never hides a failure behind an empty list: if academic-core
+     * cannot be reached it throws, so "department does not exist" is never confused with "service is down".
+     */
+    public List<DepartmentRemoteResponse> getAllDepartments() {
+        try {
+            List<DepartmentRemoteResponse> response = restTemplate.exchange(
+                    academicCoreBaseUrl + "/api/departments/all",
+                    org.springframework.http.HttpMethod.GET,
+                    null,
+                    new ParameterizedTypeReference<List<DepartmentRemoteResponse>>() {
+                    }).getBody();
+            if (response == null) {
+                throw new AcademicServiceUnavailableException(
+                        "Academic service returned an empty response for departments", null);
+            }
+            return response;
+        } catch (RestClientException ex) {
+            throw new AcademicServiceUnavailableException(
+                    "Could not load departments from the academic service, please try again later", ex);
+        }
     }
 
     public CourseRemoteResponse getCourseById(Long courseId) {
@@ -80,6 +106,15 @@ public class AcademicCoreClient {
         private int enrolledCount;
         private Long departmentId;
         private Long teacherId;
+    }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class DepartmentRemoteResponse {
+        private Long id;
+        private String name;
     }
 
     @Data
