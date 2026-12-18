@@ -16,6 +16,8 @@ public class UpdateUserRequest {
     @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
     private String password;
 
+    private String oldPassword;
+
     @Positive(message = "Department id must be a positive number")
     private Long departmentId;
 }

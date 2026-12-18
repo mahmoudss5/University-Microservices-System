@@ -12,6 +12,8 @@ export interface UpdateUserProfileRequest {
     username?: string;
     email?: string;
     password?: string;
+    /** Required by the server whenever `password` is sent. */
+    oldPassword?: string;
     /** Teachers can set this once; afterwards only an admin can change it. */
     departmentId?: number;
 }
@@ -110,6 +112,29 @@ export async function updateUserProfile(userId: number, request: UpdateUserProfi
             }
         }
         throw new Error("Failed to update profile");
+    }
+}
+
+export async function changePassword(userId: number, oldPassword: string, newPassword: string) {
+    try {
+        await axios.put(
+            `${ApiUrl}/api/users/${userId}`,
+            { oldPassword, password: newPassword },
+            { headers: getAuthHeaders() },
+        );
+    } catch (error) {
+        if (axios.isAxiosError(error)) {
+            if (error.response?.status === 401) {
+                throw new Error("Current password is incorrect");
+            }
+            if (error.response) {
+                throw new Error(error.response.data?.message || "Failed to change password");
+            }
+            if (error.request) {
+                throw new Error("No response from server");
+            }
+        }
+        throw new Error("Failed to change password");
     }
 }
 
