@@ -1,10 +1,12 @@
 package com.unisystem.academic_core_service.infrastructure.adapters.in.http;
 
 import com.unisystem.academic_core_service.domain.model.Enrollment;
+import com.unisystem.academic_core_service.infrastructure.aop.annotations.CourseTeacherOnly;
 import com.unisystem.academic_core_service.infrastructure.adapters.in.http.Dto.Response.EnrolledCourseResponse;
 import com.unisystem.academic_core_service.infrastructure.adapters.in.http.services.EnrollmentHttpService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,17 +20,20 @@ public class EnrollmentController {
     private final EnrollmentHttpService enrollmentHttpService;
 
     @PostMapping
+    @PreAuthorize("@enrollmentAccess.isSelfOrAdmin(#request.studentId(), authentication)")
     public ResponseEntity<Enrollment> enroll(@RequestBody EnrollRequest request) {
         return ResponseEntity.ok(enrollmentHttpService.enroll(request.studentId(), request.courseId()));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("@enrollmentAccess.canModify(#id, authentication)")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         enrollmentHttpService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/drop")
+    @PreAuthorize("@enrollmentAccess.canModify(#studentId, #courseId, authentication)")
     public ResponseEntity<Void> drop(
             @RequestParam Long studentId,
             @RequestParam Long courseId) {
@@ -61,6 +66,7 @@ public class EnrollmentController {
     }
 
     @PatchMapping("/student/{studentId}/course/{courseId}/result")
+    @CourseTeacherOnly(param = "courseId")
     public ResponseEntity<Enrollment> complete(
             @PathVariable Long studentId, @PathVariable Long courseId, @RequestBody CompletionRequest request) {
         return ResponseEntity.ok(enrollmentHttpService.complete(studentId, courseId, request.grade(), request.passed()));

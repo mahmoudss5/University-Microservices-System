@@ -24,7 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import org.springframework.security.authentication.BadCredentialsException;
 import java.util.List;
 
 @Service
@@ -81,7 +81,13 @@ public class UserServiceImpl implements UserService {
             throw new AccessDeniedException("You can only update your own profile");
         }
 
+
         User user = findUserOrThrow(id);
+
+        if (request.getPassword() != null) {
+            updatePassword(user, request, admin && !isSameUser(auth, id));
+        }
+
 
         // Validate the department first so a rejected change never partially updates the profile.
         if (request.getDepartmentId() != null) {
@@ -101,14 +107,23 @@ public class UserServiceImpl implements UserService {
             }
             user.setEmail(request.getEmail());
         }
-        if (request.getPassword() != null) {
-            user.setPassword(passwordEncoder.encode(request.getPassword()));
-        }
+     
 
         User saved = userRepository.save(user);
         kafkaEventPublisher.publishUserUpdatedEvent(saved);
         return toUserResponse(saved);
     }
+
+    // Only an admin resetting someone else's password may skip the old password.
+    private void updatePassword(User user, UpdateUserRequest request, boolean adminResettingOtherUser) {
+        if (!adminResettingOtherUser
+                && (request.getOldPassword() == null
+                    || !passwordEncoder.matches(request.getOldPassword(), user.getPassword()))) {
+            throw new BadCredentialsException("Invalid old password");
+        }
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+    }
+
 
     @Override
     @ExecutionTime
@@ -159,10 +174,7 @@ public class UserServiceImpl implements UserService {
         return response;
     }
 
-    /**
-     * A teacher may choose a department exactly once. After that only an admin can change it.
-     * The chosen id must be one of the departments that exist in academic-core.
-     */
+   
     private void applyDepartment(User user, Long departmentId, boolean admin) {
         if (!(user instanceof Teacher teacher)) {
             throw new InvalidDepartmentException("Only teachers can have a department");
