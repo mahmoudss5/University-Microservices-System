@@ -20,7 +20,7 @@ public class TeacherMapper {
                         .id(course.getId())
                         .name(course.getName())
                         .description(course.getDescription())
-                        .departmentName(teacher.getOfficeLocation() != null ? teacher.getOfficeLocation() : "N/A")
+                        .departmentName(resolveDepartmentName(teacher))
                         .teacherUserName(teacher.getUsername())
                         .creditHours(course.getCredits())
                         .maxStudents(course.getMaxStudents())
@@ -57,7 +57,8 @@ public class TeacherMapper {
               .name(teacher.getUsername())
               .email(teacher.getEmail())
               .salary(teacher.getSalary() != null ? teacher.getSalary() : BigDecimal.ZERO)
-              .department(teacher.getOfficeLocation() != null ? teacher.getOfficeLocation() : "N/A")
+              .department(resolveDepartmentName(teacher))
+              .departmentId(teacher.getDepartmentId())
               .courses(courseResponses)
               .announcements(announcements)
               .upcomingEvents(upcomingEvents)
@@ -75,6 +76,8 @@ public class TeacherMapper {
               .createdAt(teacher.getCreatedAt())
               .officeLocation(teacher.getOfficeLocation())
               .salary(teacher.getSalary())
+              .departmentId(teacher.getDepartmentId())
+              .departmentName(teacher.getDepartmentName())
               .build();
   }
   public TeacherBasicResponse toTeacherBasicResponse(Teacher teacher) {
@@ -82,9 +85,22 @@ public class TeacherMapper {
               .id(teacher.getId())
               .teacherName(teacher.getUsername())
               .officeLocation(teacher.getOfficeLocation())
+              .departmentId(teacher.getDepartmentId())
+              .departmentName(teacher.getDepartmentName())
               .role(teacher.getRole() == null ? null : teacher.getRole().name())
               .active(teacher.isActive())
               .build();
+  }
+
+  /**
+   * Department shown to the UI: the department the teacher chose (academic-core),
+   * or "N/A" if they have not chosen one yet.
+   */
+  private String resolveDepartmentName(Teacher teacher) {
+      if (teacher.getDepartmentName() != null && !teacher.getDepartmentName().isBlank()) {
+          return teacher.getDepartmentName();
+      }
+      return "N/A";
   }
 
 }

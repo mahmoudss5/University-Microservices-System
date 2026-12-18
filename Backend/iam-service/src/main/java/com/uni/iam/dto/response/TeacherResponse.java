@@ -27,4 +27,7 @@ public class TeacherResponse {
 
     private String officeLocation;
     private BigDecimal salary;
+
+    private Long departmentId;
+    private String departmentName;
 }
