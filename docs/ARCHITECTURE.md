@@ -148,7 +148,7 @@ Domain entities and business rules
             └── object-storage port ──────────► Amazon S3 adapter
 ```
 
-Course ownership is enforced by `CourseTeacherOnlyAspect`. Teachers can manage their own courses; Admins bypass the ownership check. Enrollment uses pessimistic locking on the course row so concurrent requests cannot oversubscribe the available capacity.
+Course ownership is enforced by `CourseTeacherOnlyAspect`. Teachers can manage their own courses; Admins bypass the ownership check. Enrollment uses pessimistic locking on the course row so concurrent requests cannot oversubscribe the available capacity. This is verified end to end by the k6 last-seat race test (`performance/academic/last-seat-race.js`): two students requesting the final seat at the same instant always result in exactly one enrollment and one `409 Course is full` (10/10 rounds).
 
 Academic Core also maintains a local `UserSnapshot` read model. IAM lifecycle events update it, while a startup/scheduled bootstrap can reconcile snapshots through IAM's basic-user endpoints after missed events or deployments.
 
@@ -276,7 +276,7 @@ The Gateway's actuator paths are denied externally. Services expose health and i
 | Real time | STOMP over WebSocket with SockJS |
 | Frontend | React, TypeScript, Vite, TanStack Query, Axios, TailwindCSS |
 | Delivery | Docker Compose, GitHub Actions |
-| Performance testing | Grafana k6 with JSON summaries and HTML dashboards |
+| Performance testing | Grafana k6 with JSON summaries and HTML dashboards (175,099 requests at 100 VUs, 0% errors; see the README) |
 
 ## Design references
 

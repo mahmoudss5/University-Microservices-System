@@ -33,6 +33,7 @@ Use the document that matches what you are trying to do:
 - Kafka-based domain events and a durable audit-log service.
 - Separate MySQL databases for IAM, Academic Core, Communication, and Audit Log.
 - React dashboards for students, teachers, and administrators.
+- Load-tested with k6: 175,099 requests at 100 concurrent users with 0% errors, and a last-seat race test that proves enrollment never oversells a course (see [Measured results](#measured-results)).
 
 ## Service map
 
@@ -187,6 +188,23 @@ done
 The GitHub Actions workflow performs the same multi-module build with Java 21 and publishes JUnit reports. The workflow does not build the frontend yet; run `npm run lint` and `npm run build` from `FrontEnd/my-app` locally.
 
 Optional k6 stress tests and generated dashboards are documented in [performance/README.md](performance/README.md). The suites target the Gateway at `http://localhost:8080` by default.
+
+### Measured results
+
+Last run: 2026-12-18, k6 at **100 concurrent virtual users**, all traffic through the API Gateway. Environment: the full Docker Compose stack (15 containers, services in dev mode) on a single laptop with 8 GB of memory for Docker.
+
+| Suite | Requests | Duration | Throughput | Errors | Median | p95 | Max |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| General user journey (profile, courses, departments, feedback) | 96,073 | 320 s | 300 req/s | 0% | 65 ms | 292 ms | 623 ms |
+| IAM (login, current profile, user list) | 17,707 | 95 s | 186 req/s | 0% | 89 ms | 515 ms | 858 ms |
+| Audit Log (paginated, filtered, weekly queries) | 44,203 | 95 s | 464 req/s | 0% | 19 ms | 53 ms | 1,063 ms |
+| Academic Core (course catalogue, departments) | 17,116 | 110 s | 155 req/s | 0% | 109 ms | 338 ms | 619 ms |
+| **Total** | **175,099** | | | **0%** | | | |
+
+- **Last-seat race:** 10 of 10 rounds passed. In every round two students request the last seat of a course at the same instant; exactly one is enrolled, the other receives `409 Course is full`, and no course is oversold.
+- **Unit tests:** 75 tests pass (Academic Core 38, Communication 31, Audit Log 3, API Gateway 3; one Testcontainers test is skipped without Docker). IAM has no automated tests yet.
+- The IAM run was made with the auth rate limits switched off (`RATE_LIMIT_IAM_*=0`) so it measures the service, not the limiter. Login is the slowest call because of BCrypt password hashing.
+- The dashboards and raw JSON for each run are in `performance/*/results/`.
 
 ## Repository layout
 
