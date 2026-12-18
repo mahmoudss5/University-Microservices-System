@@ -31,13 +31,7 @@ public interface UserService {
     /** Fetch all users with a specific role. */
     List<UserResponse> getUsersByRole(Role role);
 
-    // ── Write operations ─────────────────────────────────────────────────────
 
-    /**
-     * Partially update a user's profile.
-     * Only non-null fields in the request are applied.
-     * Role changes are not allowed through this method.
-     */
     UserResponse updateUser(Long id, UpdateUserRequest request);
 
     /** Permanently delete a user and their sub-type record. */

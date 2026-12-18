@@ -20,4 +20,8 @@ public class UserResponse {
     private String email;
     private boolean active;
     private Role role;
+
+    /** Only set for teachers. */
+    private Long departmentId;
+    private String departmentName;
 }
