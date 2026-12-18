@@ -66,6 +66,12 @@ spring:
           predicates:
             - Path=/api/audit-logs/**
 
+# ── Rate limiting — every value comes from the .env file via docker-compose.yml ──
+# 0 (or less) = limiter off. Per-route limits are per client IP, per minute.
+rate-limit:
+  global:
+    requests-per-minute: ${RATE_LIMIT_GLOBAL_PER_MINUTE:100000}
+
 eureka:
   client:
     service-url:

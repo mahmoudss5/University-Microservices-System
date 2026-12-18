@@ -2,6 +2,7 @@ package com.unisystem.api_gateway.filter;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -17,7 +18,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Global Sliding-Window Rate Limiter — 100,000 requests / minute / client IP
+ * Global Sliding-Window Rate Limiter — configurable requests / minute / client IP
  * ────────────────────────────────────────────────────────────────────────
  * This filter sits at order -2 (before the JWT filter at -1) and applies a
  * broad-traffic guard to *every* incoming request, regardless of route.
@@ -44,7 +45,13 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class GlobalRateLimiterFilter implements GlobalFilter, Ordered {
 
-    private static final int  REQUESTS_PER_MINUTE  = 100_000;
+    /**
+     * Max requests per minute per IP. Comes from {@code rate-limit.global.requests-per-minute}
+     * (env var RATE_LIMIT_GLOBAL_PER_MINUTE). A value of 0 or less disables the limiter.
+     */
+    @Value("${rate-limit.global.requests-per-minute:100000}")
+    private int requestsPerMinute;
+
     private static final long WINDOW_MS             = 60_000L;   // 1 minute in ms
     private static final String KEY_PREFIX          = "rl:global:";
 
@@ -53,6 +60,11 @@ public class GlobalRateLimiterFilter implements GlobalFilter, Ordered {
     @Override
     @SuppressWarnings("unchecked")
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+
+        // Limiter disabled via config (RATE_LIMIT_GLOBAL_PER_MINUTE <= 0)
+        if (requestsPerMinute <= 0) {
+            return chain.filter(exchange);
+        }
 
         // ── 1. Resolve the client key (remote IP) ────────────────────────────
         var remoteAddr = exchange.getRequest().getRemoteAddress();
@@ -71,7 +83,7 @@ public class GlobalRateLimiterFilter implements GlobalFilter, Ordered {
                         List.of(redisKey),                            // KEYS
                         List.of(                                      // ARGV
                                 String.valueOf(WINDOW_MS),
-                                String.valueOf(REQUESTS_PER_MINUTE),
+                                String.valueOf(requestsPerMinute),
                                 String.valueOf(nowMs),
                                 requestId
                         )
@@ -85,7 +97,7 @@ public class GlobalRateLimiterFilter implements GlobalFilter, Ordered {
                     if (allowed == 1L) {
                         // ── Allowed: annotate the response with rate-limit headers
                         exchange.getResponse().getHeaders()
-                                .add("X-RateLimit-Limit",     String.valueOf(REQUESTS_PER_MINUTE));
+                                .add("X-RateLimit-Limit",     String.valueOf(requestsPerMinute));
                         exchange.getResponse().getHeaders()
                                 .add("X-RateLimit-Remaining", String.valueOf(remaining));
                         exchange.getResponse().getHeaders()
@@ -95,11 +107,11 @@ public class GlobalRateLimiterFilter implements GlobalFilter, Ordered {
                     } else {
                         // ── Denied: return 429 Too Many Requests
                         log.warn("[GlobalRateLimit] IP {} exceeded {} req/min limit",
-                                clientIp, REQUESTS_PER_MINUTE);
+                                clientIp, requestsPerMinute);
                         var response = exchange.getResponse();
                         response.setStatusCode(HttpStatus.TOO_MANY_REQUESTS);
                         response.getHeaders().add("Retry-After",           "60");
-                        response.getHeaders().add("X-RateLimit-Limit",     String.valueOf(REQUESTS_PER_MINUTE));
+                        response.getHeaders().add("X-RateLimit-Limit",     String.valueOf(requestsPerMinute));
                         response.getHeaders().add("X-RateLimit-Remaining", "0");
                         response.getHeaders().add("X-RateLimit-Window",    "60");
                         return response.setComplete();
