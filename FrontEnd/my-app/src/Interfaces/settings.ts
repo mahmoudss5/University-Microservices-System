@@ -16,6 +16,7 @@ export interface TeacherProfileForm {
     phone: string;
     facultyId: string;
     department: string;
+    departmentId: number | null;
     title: string;
     office: string;
     officeHours: string;
@@ -71,4 +72,10 @@ export interface ActiveSession {
     device: string;
     time: string;
     isCurrent: boolean;
+}
+
+/** A department as returned by GET /api/departments/all (academic-core). */
+export interface DepartmentOption {
+    id: number;
+    name: string;
 }

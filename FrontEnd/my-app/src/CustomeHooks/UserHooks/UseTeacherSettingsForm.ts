@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type {
     TeacherProfileForm,
     TeacherNotificationSettings,
     TeacherPrivacySettings,
     TeacherCoursePreferences,
     TeacherPreferences,
+    DepartmentOption,
 } from "../../Interfaces/settings";
 import type { Teacher } from "../../Interfaces/teacher";
 import { getUserId, removeToken, removeUserPermissions } from "../../Services/authService";
 import { updateUserProfile } from "../../Services/userService";
+import { getDepartments } from "../../Services/DepartmentService";
+import { formatDepartmentName } from "../../utils/departmentUtils";
 import { toast } from "sonner";
 
 export function useTeacherSettingsForm(teacher: Teacher | undefined) {
@@ -18,6 +21,15 @@ export function useTeacherSettingsForm(teacher: Teacher | undefined) {
     const [saved, setSaved] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
 
+    // Departments come from academic-core; the teacher picks one of these (by id).
+    const { data: departmentsData, isError: departmentsError } = useQuery<DepartmentOption[]>({
+        queryKey: ["departments"],
+        queryFn: getDepartments,
+    });
+    const departments = Array.isArray(departmentsData) ? departmentsData : [];
+    // Once chosen, the department is locked for the teacher (only an admin can change it).
+    const departmentLocked = teacher?.departmentId != null;
+
     const [form, setForm] = useState<TeacherProfileForm>({
         firstName: "",
         lastName: "",
@@ -25,6 +37,7 @@ export function useTeacherSettingsForm(teacher: Teacher | undefined) {
         phone: "",
         facultyId: "",
         department: "",
+        departmentId: null,
         title: "Associate Professor",
         office: "",
         officeHours: "",
@@ -72,11 +85,27 @@ export function useTeacherSettingsForm(teacher: Teacher | undefined) {
             email: teacher.email,
             facultyId: `HU-FAC-${String(teacher.teacherId).padStart(4, "0")}`,
             department: teacher.department,
+            departmentId: teacher.departmentId ?? null,
         }));
     }, [teacher]);
 
     const handleSave = async () => {
         if (!teacher) return;
+
+        // Only send the department when the teacher is choosing it for the first time.
+        const departmentToSave =
+            !departmentLocked && form.departmentId != null && form.departmentId !== teacher.departmentId
+                ? form.departmentId
+                : undefined;
+        if (departmentToSave !== undefined) {
+            const chosen = departments.find(d => d.id === departmentToSave);
+            const confirmed = window.confirm(
+                `You can choose your department only once. After saving, only an admin can change it.\n\n` +
+                    `Save "${formatDepartmentName(chosen?.name) || "this department"}" as your department?`,
+            );
+            if (!confirmed) return;
+        }
+
         const userId = getUserId();
         setIsSaving(true);
         setSaved(false);
@@ -86,6 +115,7 @@ export function useTeacherSettingsForm(teacher: Teacher | undefined) {
             await updateUserProfile(userId, {
                 username,
                 email,
+                ...(departmentToSave !== undefined ? { departmentId: departmentToSave } : {}),
             });
             await Promise.all([
                 queryClient.invalidateQueries({ queryKey: ["user"] }),
@@ -118,6 +148,9 @@ export function useTeacherSettingsForm(teacher: Teacher | undefined) {
         isSaving,
         form,
         setForm,
+        departments,
+        departmentsError,
+        departmentLocked,
         notifs,
         setNotifs,
         coursePrefs,
