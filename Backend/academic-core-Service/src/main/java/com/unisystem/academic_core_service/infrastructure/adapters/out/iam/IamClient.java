@@ -1,6 +1,7 @@
 package com.unisystem.academic_core_service.infrastructure.adapters.out.iam;
 
 import com.fasterxml.jackson.annotation.JsonAlias;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -36,6 +37,8 @@ public interface IamClient {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
+    // IAM may add fields (e.g. departmentId); ignore them instead of failing the whole sync
+    @JsonIgnoreProperties(ignoreUnknown = true)
     class TeacherBasicResponse {
         private Long id;
         @JsonAlias({"name", "fullName", "username", "userName", "teacherUsername", "teacherName"})
@@ -48,6 +51,8 @@ public interface IamClient {
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
+    // IAM may add fields (e.g. departmentId); ignore them instead of failing the whole sync
+    @JsonIgnoreProperties(ignoreUnknown = true)
     class StudentBasicResponse {
         private Long id;
         @JsonAlias({"username", "userName", "name", "fullName", "studentName"})
