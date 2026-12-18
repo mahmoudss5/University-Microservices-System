@@ -13,6 +13,7 @@ public class UpdateUserRequest {
     @Email(message = "Invalid email format")
     private String email;
 
+    @Size(min = 6, max = 100, message = "Password must be between 6 and 100 characters")
     private String password;
 
     @Positive(message = "Department id must be a positive number")

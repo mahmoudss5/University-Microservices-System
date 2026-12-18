@@ -10,6 +10,7 @@ import com.uni.iam.entity.Teacher;
 import com.uni.iam.entity.User;
 import com.uni.iam.exception.DepartmentAlreadySetException;
 import com.uni.iam.exception.InvalidDepartmentException;
+import com.uni.iam.exception.UserAlreadyExistsException;
 import com.uni.iam.exception.UserNotFoundByUsernameException;
 import com.uni.iam.exception.UserNotFoundException;
 import com.uni.iam.repository.UserRepository;
@@ -87,11 +88,17 @@ public class UserServiceImpl implements UserService {
             applyDepartment(user, request.getDepartmentId(), admin);
         }
 
-        if (request.getUsername() != null) {
+        if (request.getUsername() != null && !request.getUsername().equals(user.getUsername())) {
+            if (userRepository.existsByUsername(request.getUsername())) {
+                throw new UserAlreadyExistsException("Username already taken: " + request.getUsername());
+            }
             user.setUsername(request.getUsername());
         }
 
-        if (request.getEmail() != null) {
+        if (request.getEmail() != null && !request.getEmail().equals(user.getEmail())) {
+            if (userRepository.existsByEmail(request.getEmail())) {
+                throw new UserAlreadyExistsException("Email already registered: " + request.getEmail());
+            }
             user.setEmail(request.getEmail());
         }
         if (request.getPassword() != null) {
