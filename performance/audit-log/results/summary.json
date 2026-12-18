@@ -2,11 +2,11 @@
   "schemaVersion": 2,
   "service": "audit-log",
   "title": "Audit Log · HTTP Query Stress Test",
-  "generatedAt": "2026-09-27T18:11:28.015Z",
+  "generatedAt": "2026-12-18T14:07:17.278Z",
   "configuration": {
     "baseUrl": "http://localhost:8080",
     "scenario": "200-VU paginated, filtered, and weekly audit-log queries",
-    "peakVUs": 200,
+    "peakVUs": 100,
     "credentials": {
       "email": "admin@gmail.com",
       "password": "••••••••"
@@ -15,37 +15,37 @@
   },
   "overview": {
     "status": "passed",
-    "requests": 62260,
-    "requestsPerSecond": 654.2482463915186,
+    "requests": 44203,
+    "requestsPerSecond": 463.9351965389515,
     "failureRate": 0,
     "rawHttpFailureRate": 0,
     "checkPassRate": 1,
-    "maxVirtualUsers": 200,
-    "durationMs": 95162.654762
+    "maxVirtualUsers": 100,
+    "durationMs": 95278.393038
   },
   "latency": {
-    "average": 61.72482593186632,
-    "median": 51.684818,
-    "p90": 133.8015255,
-    "p95": 144.7849388999999,
+    "average": 23.21962609415653,
+    "median": 19.426271,
+    "p90": 45.50140120000001,
+    "p95": 52.7743297,
     "p99": 0,
-    "maximum": 229.158553
+    "maximum": 1063.183323
   },
   "endpoints": [
     {
       "name": "Paginated audit logs",
       "method": "GET",
       "path": "/api/audit-logs?page=0&size=20",
-      "requests": 20753,
-      "average": 61.916892383029264,
-      "median": 51.603648,
-      "p90": 134.31140639999998,
-      "p95": 145.3037228,
+      "requests": 14734,
+      "average": 24.402907308402174,
+      "median": 20.38798,
+      "p90": 46.64854480000001,
+      "p95": 53.60067495,
       "p99": 0,
-      "maximum": 229.12637,
+      "maximum": 1063.183323,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 20753,
+        "2xx": 14734,
         "4xx": 0,
         "5xx": 0
       }
@@ -54,16 +54,16 @@
       "name": "Filtered audit logs",
       "method": "GET",
       "path": "/api/audit-logs?page=0&size=20&source=...",
-      "requests": 20753,
-      "average": 62.224569793764516,
-      "median": 52.185284,
-      "p90": 134.035359,
-      "p95": 144.93172719999998,
+      "requests": 14734,
+      "average": 23.07987667537674,
+      "median": 19.5352515,
+      "p90": 45.268233800000004,
+      "p95": 52.463261449999976,
       "p99": 0,
-      "maximum": 229.158553,
+      "maximum": 305.36261,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 20753,
+        "2xx": 14734,
         "4xx": 0,
         "5xx": 0
       }
@@ -72,16 +72,16 @@
       "name": "Weekly admin logs",
       "method": "GET",
       "path": "/api/audit-logs/last-week-admins-logs",
-      "requests": 20753,
-      "average": 61.03237886397163,
-      "median": 51.313923,
-      "p90": 133.14757219999998,
-      "p95": 144.15975899999992,
+      "requests": 14734,
+      "average": 22.172534994366604,
+      "median": 18.3310595,
+      "p90": 44.3650747,
+      "p95": 52.1013931,
       "p99": 0,
-      "maximum": 229.027829,
+      "maximum": 99.693571,
       "failureRate": 0,
       "statusCodes": {
-        "2xx": 20753,
+        "2xx": 14734,
         "4xx": 0,
         "5xx": 0
       }

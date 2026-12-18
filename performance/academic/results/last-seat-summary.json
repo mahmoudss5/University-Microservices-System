@@ -1,0 +1,12 @@
+{
+  "test": "last-seat race",
+  "rounds": 10,
+  "racersPerRound": 2,
+  "successes": 10,
+  "fullRejections": 10,
+  "unexpectedResponses": 0,
+  "roundsConsistent": 10,
+  "roundsOversold": 0,
+  "roundsInconsistent": 0,
+  "passed": true
+}
