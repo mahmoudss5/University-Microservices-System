@@ -20,6 +20,7 @@ public class TeacherProfileResponse {
     private String email;
     private BigDecimal salary;
     private String department;
+    private Long departmentId;
     private List<TeacherCourseResponse> courses;
     private List<AnnouncementSummaryResponse> announcements;
     private List<UpcomingEventResponse> upcomingEvents;
