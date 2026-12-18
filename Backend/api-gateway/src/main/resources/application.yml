@@ -35,25 +35,37 @@ spring:
           filters:
             - name: LuaRateLimiter
               args:
-                requestsPerMinute: 20
+                requestsPerMinute: ${RATE_LIMIT_IAM_AUTH_PER_MINUTE:20}
                 
         # ── IAM SERVICE — User/Student/Teacher Routes (Global limiter only) ───────────
         - id: iam-service-other
           uri: lb://IAM-SERVICE
           predicates:
             - Path=/api/users/**,/api/students/**,/api/teachers/**
+          filters:
+            - name: LuaRateLimiter
+              args:
+                requestsPerMinute: ${RATE_LIMIT_IAM_USERS_PER_MINUTE:0}
             
         # ── ACADEMIC CORE ─────────────────────────────────────────────────────────────
         - id: academic-core
           uri: lb://ACADEMIC-CORE
           predicates:
             - Path=/api/courses/**,/api/departments/**,/api/enrollments/**,/api/enrolled-courses/**,/api/announcements/**,/api/feedbacks/**
+          filters:
+            - name: LuaRateLimiter
+              args:
+                requestsPerMinute: ${RATE_LIMIT_ACADEMIC_PER_MINUTE:0}
             
         # ── COMMUNICATION SERVICE — REST ──────────────────────────────────────────────
         - id: communication-service
           uri: lb://COMMUNICATION-SERVICE
           predicates:
             - Path=/api/notifications/**,/api/messages/**
+          filters:
+            - name: LuaRateLimiter
+              args:
+                requestsPerMinute: ${RATE_LIMIT_COMMUNICATION_PER_MINUTE:0}
             
         # ── COMMUNICATION SERVICE — WebSocket ────────────────────────────────────────
         - id: communication-service-ws
@@ -65,6 +77,10 @@ spring:
           uri: lb://AUDIT-LOG-SERVICE
           predicates:
             - Path=/api/audit-logs/**
+          filters:
+            - name: LuaRateLimiter
+              args:
+                requestsPerMinute: ${RATE_LIMIT_AUDIT_PER_MINUTE:0}
 
 # ── Rate limiting — every value comes from the .env file via docker-compose.yml ──
 # 0 (or less) = limiter off. Per-route limits are per client IP, per minute.
