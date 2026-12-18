@@ -1,5 +1,6 @@
 import SettingsAvatar from "../shared/SettingsAvatar";
 import type { Teacher } from "../../../Interfaces/teacher";
+import { formatDepartmentName } from "../../../utils/departmentUtils";
 
 interface TeacherSettingsHeaderProps {
     teacher: Teacher;
@@ -13,7 +14,7 @@ function buildFacultyId(teacher: Teacher): string {
 }
 
 export default function TeacherSettingsHeader({ teacher, saved, isSaving, onSave }: TeacherSettingsHeaderProps) {
-    const tags = [teacher.department, `${teacher.coursesCount} Courses`, `${teacher.numberOfStudents} Students`];
+    const tags = [formatDepartmentName(teacher.department), `${teacher.coursesCount} Courses`, `${teacher.numberOfStudents} Students`];
 
     return (
         <div className="bg-white rounded-2xl p-6 mb-5 flex items-center gap-6 shadow-sm">

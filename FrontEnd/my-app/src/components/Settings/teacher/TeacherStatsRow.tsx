@@ -1,6 +1,7 @@
 import { BookOpen, Users, Award, Clock } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Teacher } from "../../../Interfaces/teacher";
+import { formatDepartmentName } from "../../../utils/departmentUtils";
 
 interface StatItem {
     label: string;
@@ -28,7 +29,7 @@ function buildStats(teacher: Teacher): StatItem[] {
         },
         {
             label: "Department",
-            value: teacher.department,
+            value: formatDepartmentName(teacher.department),
             icon: Award,
             color: "text-yellow-600",
             bg: "bg-yellow-50",
