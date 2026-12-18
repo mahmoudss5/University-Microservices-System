@@ -1,6 +1,18 @@
 # University API stress tests
 
-This folder contains four k6 suites and dependency-free report dashboards. All suites target the API Gateway by default.
+This folder contains four k6 suites, a last-seat concurrency test, and dependency-free report dashboards. All suites target the API Gateway by default.
+
+## Latest results (2026-12-18, 100 VUs)
+
+| Suite | Requests | Throughput | Errors | p95 | Status |
+|---|---:|---:|---:|---:|---|
+| General | 96,073 | 300 req/s | 0% | 292 ms | Passed (5/5 thresholds) |
+| IAM | 17,707 | 186 req/s | 0% | 515 ms | Passed |
+| Audit Log | 44,203 | 464 req/s | 0% | 53 ms | Passed |
+| Academic Core | 17,116 | 155 req/s | 0% | 338 ms | Load passed; the built-in enrollment race needs student IDs, see the last-seat test |
+| Last-seat race | 10 rounds × 2 students | | 0 unexpected | | Passed: 10 winners, 10 × `409`, 0 oversold |
+
+Run on one laptop (Docker limited to 8 GB, services in dev mode), with the auth rate limits off for the IAM run. An older run at 400 VUs (September 2026) failed with 30-second timeouts on the Academic endpoints and is not representative of the current code.
 
 ## Prerequisites
 
