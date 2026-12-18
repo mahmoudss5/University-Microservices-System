@@ -3,7 +3,9 @@ package com.uni.iam.exception;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +24,8 @@ import java.util.Map;
  *   UserAlreadyExistsException  → 409 Conflict
  *   UserNotFoundException / UserNotFoundByUsernameException → 404 Not Found
  *   BadCredentialsException      → 401 Unauthorized
+ *   DisabledException            → 403 Forbidden
+ *   DataIntegrityViolationException → 409 Conflict
  *   AccessDeniedException        → 403 Forbidden
  *   DepartmentAlreadySetException → 403 Forbidden
  *   InvalidDepartmentException   → 400 Bad Request
@@ -80,6 +84,20 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(new ErrorResponse(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+    }
+
+    // ── 403 Forbidden: account was deactivated by an admin ──
+    @ExceptionHandler(DisabledException.class)
+    public ResponseEntity<ErrorResponse> handleDisabled(DisabledException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(new ErrorResponse(HttpStatus.FORBIDDEN.value(), "This account is deactivated"));
+    }
+
+    // ── 409 Conflict: a unique constraint was hit (e.g. two updates racing for the same username) ──
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ErrorResponse(HttpStatus.CONFLICT.value(), "The request conflicts with existing data"));
     }
 
     // ── 401 Unauthorized: wrong credentials ──
